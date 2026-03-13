@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <memory>
 #include "PlutoSDR_TimestampOffset.hpp"
 
 class rx_streamer {
