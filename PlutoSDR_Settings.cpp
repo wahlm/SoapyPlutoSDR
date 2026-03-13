@@ -25,7 +25,7 @@ static libusb_context *usb_ctx = nullptr;
 #define DIRECT_IP_PORT_DATA (30433) // IIOD + 2
 
 SoapyPlutoSDR::SoapyPlutoSDR( const SoapySDR::Kwargs &args ):
-	dev(nullptr), rx_dev(nullptr),tx_dev(nullptr), decimation(false), interpolation(false), rx_stream(nullptr)
+	dev(nullptr), rx_dev(nullptr),tx_dev(nullptr), decimation(false), interpolation(false), rx_stream(nullptr), timestamp_offset(nullptr)
 {
 
 	gainMode = false;
@@ -85,6 +85,8 @@ SoapyPlutoSDR::SoapyPlutoSDR( const SoapySDR::Kwargs &args ):
 	handle_loopback_args(args);
 	handle_timestamp_every_arg(args, false);
 	handle_timestamp_every_arg(args, true);
+
+	timestamp_offset = std::shared_ptr<PlutoSDR_TimestampOffset>(new(PlutoSDR_TimestampOffset));
 }
 
 SoapyPlutoSDR::~SoapyPlutoSDR(void){

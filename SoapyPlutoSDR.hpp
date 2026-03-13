@@ -25,6 +25,7 @@
 #include "PlutoSDR_RXStreamerUSBGadget.hpp"
 #include "PlutoSDR_TXStreamerUSBGadget.hpp"
 #endif
+#include "PlutoSDR_TimestampOffset.hpp"
 
 class rx_streamer_iio : public rx_streamer {
 	public:
@@ -34,6 +35,7 @@ class rx_streamer_iio : public rx_streamer {
 				const size_t numElems,
 				int &flags,
 				long long &timeNs,
+				std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
 				const long timeoutUs=100000);
 		int start(const int flags,
 				const long long timeNs,
@@ -71,7 +73,7 @@ class tx_streamer_iio : public tx_streamer {
 	public:
 		tx_streamer_iio(const iio_device *dev, const plutosdrStreamFormat format, const std::vector<size_t> &channels, const SoapySDR::Kwargs &args);
 		~tx_streamer_iio();
-		int send(const void * const *buffs,const size_t numElems,int &flags,const long long timeNs,const long timeoutUs );
+		int send(const void * const *buffs,const size_t numElems,int &flags,const long long timeNs,std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,const long timeoutUs );
 		int flush(const long timeoutUs);
 		int start(const int flags,
 				  const long long timeNs,
@@ -198,7 +200,7 @@ class SoapyPlutoSDR : public SoapySDR::Device{
 				const size_t numElems,
 				int &flags,
 				const long long timeNs = 0,
-				const long timeoutUs = 100000);
+				const long timeoutUs = 100000 );
 
 		int readStreamStatus(
 				SoapySDR::Stream *stream,
@@ -356,6 +358,8 @@ class SoapyPlutoSDR : public SoapySDR::Device{
 		void handle_direct_args(const SoapySDR::Kwargs & args);
 		void handle_loopback_args(const SoapySDR::Kwargs & args);
 		void handle_timestamp_every_arg(const SoapySDR::Kwargs & args, bool tx);
+
+		std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset;
 
 		/* "Direct" IO usb gadget */
 		#ifdef HAS_LIBUSB1

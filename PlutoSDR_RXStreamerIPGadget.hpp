@@ -29,6 +29,7 @@ class rx_streamer_ip_gadget : public rx_streamer {
 					const size_t numElems,
 					int &flags,
 					long long &timeNs,
+					std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
 					const long timeoutUs=100000);
 
 		int start(const int flags,

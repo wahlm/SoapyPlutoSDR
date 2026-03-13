@@ -29,6 +29,7 @@ class tx_streamer_ip_gadget : public tx_streamer {
 				 const size_t numElems,
 				 int &flags,
 				 const long long timeNs,
+				 std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
 				 const long timeoutUs);
 
 		int flush(const long timeoutUs);

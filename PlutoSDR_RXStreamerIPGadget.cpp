@@ -114,6 +114,7 @@ size_t rx_streamer_ip_gadget::recv(void * const *buffs,
 									const size_t numElems,
 									int &flags,
 									long long &timeNs,
+									std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
 									const long timeoutUs)
 {
 	if (!curr_buffer) {
@@ -131,6 +132,15 @@ size_t rx_streamer_ip_gadget::recv(void * const *buffs,
 
 		// Grab timestamp or sequence number
 		curr_buffer_timestamp = curr_buffer->seqno;
+		// handle offset on first receive
+		if (! timestamp_offset->is_timestamp_offset_set()) {
+			SoapySDR_logf(SOAPY_SDR_INFO, "Timestamp offset set to (%ud)", curr_buffer_timestamp);
+			timestamp_offset->set_timestamp_offset(curr_buffer_timestamp);
+			curr_buffer_timestamp = 0;
+		}
+		else {
+			curr_buffer_timestamp -= timestamp_offset->get_timestamp_offset();
+		}
 	}
 
 	// Work out how many items to copy

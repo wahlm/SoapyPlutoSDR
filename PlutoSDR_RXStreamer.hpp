@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include "PlutoSDR_TimestampOffset.hpp"
 
 class rx_streamer {
 	public:
@@ -10,7 +11,8 @@ class rx_streamer {
 							const size_t numElems,
 							int &flags,
 							long long &timeNs,
-							const long timeoutUs=100000) = 0;
+							std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
+							const long timeoutUs=100000 ) = 0;
 
 		virtual int start(const int flags,
 						  const long long timeNs,

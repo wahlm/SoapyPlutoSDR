@@ -109,10 +109,20 @@ int tx_streamer_ip_gadget::send(const void * const *buffs,
 								 const size_t numElems,
 								 int &flags,
 								 const long long timeNs,
+								 std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
 								 const long timeoutUs)
 {
 	// Convert timestamp, in case we need to use it
 	uint64_t temp_timestamp = SoapySDR::timeNsToTicks(timeNs, sample_rate);
+	if (timestamp_every > 0) { 
+		// Timestamp Offset handling
+		if (timestamp_offset->is_timestamp_offset_set()) {
+			temp_timestamp += timestamp_offset->get_timestamp_offset();
+		}
+		else {
+			return SOAPY_SDR_STREAM_ERROR;
+		}
+	}	
 
 	// Check if timestamping enabled
 	if (	curr_buffer
@@ -148,7 +158,7 @@ int tx_streamer_ip_gadget::send(const void * const *buffs,
 			// Timestamping enabled and timestamp provided, capture it
 			if (temp_timestamp < curr_buffer_timestamp) {
 				// Warn timestamp has jumped backwards
-				SoapySDR_logf(SOAPY_SDR_WARNING, "Backwards timestamp step!");
+				SoapySDR_logf(SOAPY_SDR_WARNING, "Backwards timestamp step (%ud) (%ud) !", temp_timestamp, curr_buffer_timestamp);
 			}
 
 			// Update current timestamp

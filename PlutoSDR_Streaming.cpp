@@ -285,7 +285,7 @@ int SoapyPlutoSDR::readStream(
     std::lock_guard<pluto_spin_mutex> lock(rx_device_mutex);
 
     if (IsValidRxStreamHandle(handle)) {
-        return int(this->rx_stream->recv(buffs, numElems, flags, timeNs, timeoutUs));
+        return int(this->rx_stream->recv(buffs, numElems, flags, timeNs, timestamp_offset, timeoutUs));
     } else {
         return SOAPY_SDR_NOT_SUPPORTED;
     }
@@ -302,7 +302,7 @@ int SoapyPlutoSDR::writeStream(
     std::lock_guard<pluto_spin_mutex> lock(tx_device_mutex);
 
     if (IsValidTxStreamHandle(handle)) {
-        return this->tx_stream->send(buffs, numElems, flags, timeNs, timeoutUs);;
+        return this->tx_stream->send(buffs, numElems, flags, timeNs, timestamp_offset, timeoutUs);
     } else {
         return SOAPY_SDR_NOT_SUPPORTED;
     }
@@ -412,6 +412,7 @@ size_t rx_streamer_iio::recv(void * const *buffs,
 		const size_t numElems,
 		int &flags,
 		long long &timeNs,
+		std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
 		const long timeoutUs)
 {
     //
@@ -682,6 +683,7 @@ int tx_streamer_iio::send(	const void * const *buffs,
 		const size_t numElems,
 		int &flags,
 		const long long timeNs,
+		std::shared_ptr<PlutoSDR_TimestampOffset> timestamp_offset,
 		const long timeoutUs )
 
 {
